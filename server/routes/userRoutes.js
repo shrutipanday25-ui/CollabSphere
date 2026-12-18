@@ -6,7 +6,6 @@ const authMiddleware = require("../middleware/authMiddleware");
 const User = require("../models/User");
 const bcrypt = require("bcrypt");
 
-// GET PROFILE
 router.get("/profile", authMiddleware, async (req, res) => {
     try {
         const user = await User.findById(req.user.id).select("-password");
@@ -29,7 +28,6 @@ router.get("/profile", authMiddleware, async (req, res) => {
     }
 });
 
-// UPDATE PROFILE
 router.put("/profile", authMiddleware, async (req, res) => {
     try {
         const { name, email } = req.body;
@@ -73,7 +71,6 @@ router.put("/profile", authMiddleware, async (req, res) => {
     }
 });
 
-// CHANGE PASSWORD
 router.put("/change-password", authMiddleware, async (req, res) => {
     try {
         const { currentPassword, newPassword } = req.body;

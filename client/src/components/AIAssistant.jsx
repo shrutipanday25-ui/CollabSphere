@@ -7,32 +7,26 @@ function cleanAIOutput(text) {
 
   let cleaned = text
 
-  // Remove HTML tags
+
   cleaned = cleaned.replace(/<\/?[^>]+>/g, '')
 
-  // Remove markdown code fences
   cleaned = cleaned.replace(/```[\w-]*\s*/g, '')
   cleaned = cleaned.replace(/```/g, '')
 
-  // Remove markdown images and links
   cleaned = cleaned.replace(/!\[[^\]]*\]\([^)]*\)/g, '')
   cleaned = cleaned.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
 
-  // Remove markdown formatting
   cleaned = cleaned.replace(/^#{1,6}\s*/gm, '')
   cleaned = cleaned.replace(/\*\*(.*?)\*\*/g, '$1')
   cleaned = cleaned.replace(/\*(.*?)\*/g, '$1')
   cleaned = cleaned.replace(/__(.*?)__/g, '$1')
   cleaned = cleaned.replace(/`([^`]+)`/g, '$1')
 
-  // Remove decorative lines and emojis
   cleaned = cleaned.replace(/^\s*[-*_]{3,}\s*$/gm, '')
   cleaned = cleaned.replace(
     /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,
     ''
   )
-
-  // Add new lines before section headings
   const headings = [
     'Description',
     'Features',
@@ -47,7 +41,6 @@ function cleanAIOutput(text) {
     cleaned = cleaned.replace(regex, `\n\n${heading}\n`)
   })
 
-  // Add new lines before module headings
   const moduleNames = [
     'Authentication Module:',
     'Project Management Module:',
@@ -66,10 +59,8 @@ function cleanAIOutput(text) {
     )
   })
 
-  // Format bullet points
   cleaned = cleaned.replace(/\s*•\s*/g, '\n• ')
 
-  // Clean extra spaces and blank lines
   cleaned = cleaned.replace(/[ \t]+/g, ' ')
   cleaned = cleaned.replace(/\n[ \t]+/g, '\n')
   cleaned = cleaned.replace(/\n{3,}/g, '\n\n')
