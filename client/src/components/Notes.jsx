@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from 'react'
+import API_URL from '../api'
 
 function Notes() {
   const [projects, setProjects] = useState([])
@@ -33,7 +34,7 @@ function Notes() {
   const fetchProjects = async () => {
     try {
       const response = await fetch(
-        'http://localhost:5000/api/projects',
+        `${API_URL}/api/projects`,
         { headers }
       )
       const data = await response.json()
@@ -56,7 +57,7 @@ function Notes() {
   const fetchNotes = async () => {
     try {
       const response = await fetch(
-        `http://localhost:5000/api/notes/${selectedProject}`,
+        `${API_URL}/api/notes/${selectedProject}`,
         { headers }
       )
       const data = await response.json()
@@ -78,8 +79,8 @@ function Notes() {
 
     try {
       const url = editingId
-        ? `http://localhost:5000/api/notes/note/${editingId}`
-        : `http://localhost:5000/api/notes/${selectedProject}`
+        ? `${API_URL}/api/notes/note/${editingId}`
+        : `${API_URL}/api/notes/${selectedProject}`
 
       const response = await fetch(url, {
         method: editingId ? 'PUT' : 'POST',
@@ -124,7 +125,7 @@ function Notes() {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/notes/note/${noteId}`,
+        `${API_URL}/api/notes/note/${noteId}`,
         {
           method: 'DELETE',
           headers

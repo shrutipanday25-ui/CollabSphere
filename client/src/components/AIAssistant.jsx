@@ -1,5 +1,6 @@
 
 import { useState } from 'react'
+import API_URL from '../api'
 
 function cleanAIOutput(text) {
   if (!text) return ''
@@ -76,7 +77,6 @@ function cleanAIOutput(text) {
   return cleaned.trim()
 }
 
-
 function AIAssistant() {
   const [activeTab, setActiveTab] = useState('explain')
   const [input, setInput] = useState('')
@@ -114,7 +114,7 @@ function AIAssistant() {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/gemini${endpoint}`,
+        `${API_URL}/api/gemini${endpoint}`,
         {
           method: 'POST',
           headers: {
@@ -148,7 +148,6 @@ function AIAssistant() {
     }
   }
 
-
   const changeTab = (tab) => {
     setActiveTab(tab)
     setInput('')
@@ -159,7 +158,6 @@ function AIAssistant() {
     setMessage('')
   }
 
-
   return (
     <div className="ai-assistant">
 
@@ -167,7 +165,6 @@ function AIAssistant() {
         <h2>AI Assistant</h2>
         <p>Your smart helper for code and documentation.</p>
       </div>
-
 
       <div className="ai-tabs">
         <button
@@ -194,7 +191,6 @@ function AIAssistant() {
           Generate README
         </button>
       </div>
-
 
       <form className="ai-form" onSubmit={handleGenerate}>
 
@@ -235,18 +231,15 @@ function AIAssistant() {
           />
         )}
 
-
         <button type="submit" disabled={loading}>
           {loading ? 'Generating...' : 'Generate with AI'}
         </button>
 
       </form>
 
-
       {message && (
         <p className="ai-message">{message}</p>
       )}
-
 
       {result && (
         <div className="ai-result">

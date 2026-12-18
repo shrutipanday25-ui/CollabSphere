@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from 'react'
+import API_URL from '../api'
 
 function FileUpload() {
   const [projects, setProjects] = useState([])
@@ -26,7 +27,7 @@ function FileUpload() {
   const fetchProjects = async () => {
     try {
       const response = await fetch(
-        'http://localhost:5000/api/projects',
+        `${API_URL}/api/projects`,
         {
           headers: {
             Authorization: `Bearer ${token}`
@@ -57,7 +58,7 @@ function FileUpload() {
   const fetchFiles = async () => {
     try {
       const response = await fetch(
-        `http://localhost:5000/api/files/${selectedProject}`,
+        `${API_URL}/api/files/${selectedProject}`,
         {
           headers: {
             Authorization: `Bearer ${token}`
@@ -98,7 +99,7 @@ function FileUpload() {
       formData.append('file', selectedFile)
 
       const response = await fetch(
-        `http://localhost:5000/api/files/${selectedProject}`,
+        `${API_URL}/api/files/${selectedProject}`,
         {
           method: 'POST',
           headers: {
@@ -222,7 +223,7 @@ function FileUpload() {
 
                     <div className="file-actions">
                       <a
-                        href={`http://localhost:5000${file.fileUrl}`}
+                        href={`${API_URL}${file.fileUrl}`}
                         target="_blank"
                         rel="noreferrer"
                       >

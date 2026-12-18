@@ -1,5 +1,6 @@
 
 import { useState, useEffect } from 'react'
+import API_URL from '../api'
 import AIAssistant from './AIAssistant'
 import Notes from './Notes'
 import FileUpload from './FileUpload'
@@ -36,7 +37,7 @@ function Dashboard({ user, onLogout }) {
 
   const fetchProjects = async () => {
     try {
-      const response = await fetch('http://localhost:5000/api/projects', {
+      const response = await fetch(`${API_URL}/api/projects`, {
         headers: {
           Authorization: `Bearer ${token}`
         }
@@ -69,7 +70,7 @@ function Dashboard({ user, onLogout }) {
       }
 
       const projectsResponse = await fetch(
-        'http://localhost:5000/api/projects',
+        `${API_URL}/api/projects`,
         { headers }
       )
 
@@ -88,8 +89,8 @@ function Dashboard({ user, onLogout }) {
       const projectDetails = await Promise.all(
         projectList.map(async (project) => {
           const [notesResponse, filesResponse] = await Promise.all([
-            fetch(`http://localhost:5000/api/notes/${project._id}`, { headers }),
-            fetch(`http://localhost:5000/api/files/${project._id}`, { headers })
+            fetch(`${API_URL}/api/notes/${project._id}`, { headers }),
+            fetch(`${API_URL}/api/files/${project._id}`, { headers })
           ])
 
           const notesData = await notesResponse.json()
@@ -119,7 +120,7 @@ function Dashboard({ user, onLogout }) {
       )
 
       const activitiesResponse = await fetch(
-        'http://localhost:5000/api/activities',
+        `${API_URL}/api/activities`,
         { headers }
       )
 
@@ -153,7 +154,7 @@ function Dashboard({ user, onLogout }) {
     setMessage('')
 
     try {
-      const response = await fetch('http://localhost:5000/api/projects', {
+      const response = await fetch(`${API_URL}/api/projects`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -190,7 +191,7 @@ function Dashboard({ user, onLogout }) {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/projects/${projectId}/members`,
+        `${API_URL}/api/projects/${projectId}/members`,
         {
           method: 'POST',
           headers: {
@@ -226,7 +227,7 @@ function Dashboard({ user, onLogout }) {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/share/${projectId}`,
+        `${API_URL}/api/share/${projectId}`,
         {
           method: 'POST',
           headers: {

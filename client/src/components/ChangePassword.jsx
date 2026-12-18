@@ -1,5 +1,6 @@
 
 import { useState } from 'react'
+import API_URL from '../api'
 
 function ChangePassword() {
   const [currentPassword, setCurrentPassword] = useState('')
@@ -19,7 +20,7 @@ function ChangePassword() {
       const token = localStorage.getItem('token')
 
       const response = await fetch(
-        'http://localhost:5000/api/users/change-password',
+        `${API_URL}/api/users/change-password`,
         {
           method: 'PUT',
           headers: {

@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from 'react'
+import API_URL from '../api'
 
 function Analytics() {
   const [projects, setProjects] = useState([])
@@ -23,7 +24,7 @@ function Analytics() {
   const fetchProjects = async () => {
     try {
       const response = await fetch(
-        'http://localhost:5000/api/projects',
+        `${API_URL}/api/projects`,
         {
           headers: {
             Authorization: `Bearer ${token}`
@@ -58,7 +59,7 @@ function Analytics() {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/analytics/${projectId}`,
+        `${API_URL}/api/analytics/${projectId}`,
         {
           headers: {
             Authorization: `Bearer ${token}`

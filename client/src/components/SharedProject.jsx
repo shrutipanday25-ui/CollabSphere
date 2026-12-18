@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from 'react'
+import API_URL from '../api'
 
 function SharedProject({ shareId }) {
   const [projectData, setProjectData] = useState(null)
@@ -10,7 +11,7 @@ function SharedProject({ shareId }) {
     const fetchSharedProject = async () => {
       try {
         const response = await fetch(
-          `http://localhost:5000/api/share/public/${shareId}`
+          `${API_URL}/api/share/public/${shareId}`
         )
 
         const data = await response.json()
@@ -78,7 +79,7 @@ function SharedProject({ shareId }) {
           <div key={file._id}>
             <p>{file.originalName}</p>
             <a
-              href={`http://localhost:5000${file.fileUrl}`}
+              href={`${API_URL}${file.fileUrl}`}
               target="_blank"
               rel="noreferrer"
             >
