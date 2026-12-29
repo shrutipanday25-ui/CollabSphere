@@ -2,6 +2,7 @@
 const Project = require("../models/Project");
 const User = require("../models/User");
 
+// CREATE PROJECT
 const createProject = async (req, res) => {
   try {
     const { name, description } = req.body;
@@ -13,8 +14,8 @@ const createProject = async (req, res) => {
     }
 
     const project = await Project.create({
-      name,
-      description,
+      name: name.trim(),
+      description: description.trim(),
       owner: req.user.id,
       members: [
         {
@@ -24,18 +25,27 @@ const createProject = async (req, res) => {
       ]
     });
 
-    res.status(201).json({
+    const populatedProject = await Project.findById(project._id)
+      .populate("owner", "name email")
+      .populate("members.user", "name email");
+
+    return res.status(201).json({
       message: "Project created successfully.",
-      project
+      project: populatedProject
     });
+
   } catch (error) {
-    res.status(500).json({
+    console.error("Create project error:", error);
+
+    return res.status(500).json({
       message: "Error creating project.",
       error: error.message
     });
   }
 };
 
+
+// GET MY PROJECTS
 const getMyProjects = async (req, res) => {
   try {
     const projects = await Project.find({
@@ -45,24 +55,30 @@ const getMyProjects = async (req, res) => {
       .populate("members.user", "name email")
       .sort({ createdAt: -1 });
 
-    res.status(200).json({
+    return res.status(200).json({
       message: "Projects fetched successfully.",
-      projects
+      projects: projects,
+      count: projects.length
     });
+
   } catch (error) {
-    res.status(500).json({
+    console.error("Get projects error:", error);
+
+    return res.status(500).json({
       message: "Error fetching projects.",
       error: error.message
     });
   }
 };
 
+
+// ADD PROJECT MEMBER
 const addProjectMember = async (req, res) => {
   try {
     const { email } = req.body;
     const { projectId } = req.params;
 
-    if (!email) {
+    if (!email || !email.trim()) {
       return res.status(400).json({
         message: "Member email is required."
       });
@@ -93,7 +109,8 @@ const addProjectMember = async (req, res) => {
     }
 
     const alreadyMember = project.members.some(
-      (member) => member.user.toString() === user._id.toString()
+      (member) =>
+        member.user.toString() === user._id.toString()
     );
 
     if (alreadyMember) {
@@ -109,20 +126,65 @@ const addProjectMember = async (req, res) => {
 
     await project.save();
 
-    res.status(200).json({
+    const updatedProject = await Project.findById(projectId)
+      .populate("owner", "name email")
+      .populate("members.user", "name email");
+
+    return res.status(200).json({
       message: "Member added successfully.",
-      project
+      project: updatedProject
     });
+
   } catch (error) {
-    res.status(500).json({
+    console.error("Add member error:", error);
+
+    return res.status(500).json({
       message: "Error adding project member.",
       error: error.message
     });
   }
 };
 
+
+// DELETE PROJECT
+const deleteProject = async (req, res) => {
+  try {
+    const { projectId } = req.params;
+
+    const project = await Project.findById(projectId);
+
+    if (!project) {
+      return res.status(404).json({
+        message: "Project not found."
+      });
+    }
+
+    if (project.owner.toString() !== req.user.id) {
+      return res.status(403).json({
+        message: "Only the project owner can delete this project."
+      });
+    }
+
+    await Project.findByIdAndDelete(projectId);
+
+    return res.status(200).json({
+      message: "Project deleted successfully."
+    });
+
+  } catch (error) {
+    console.error("Delete project error:", error);
+
+    return res.status(500).json({
+      message: "Error deleting project.",
+      error: error.message
+    });
+  }
+};
+
+
 module.exports = {
   createProject,
   getMyProjects,
-  addProjectMember
+  addProjectMember,
+  deleteProject
 };

@@ -25,14 +25,18 @@ const createShareLink = async (req, res) => {
     }
 
     project.isPublic = true;
+
     await project.save();
 
-    res.status(200).json({
+    return res.status(200).json({
+      success: true,
       message: "Share link created successfully.",
-      shareId: project.shareId
+      shareId: project.shareId,
+      shareUrl: `http://localhost:5173/shared/${project.shareId}`
     });
   } catch (error) {
-    res.status(500).json({
+    return res.status(500).json({
+      success: false,
       message: "Error creating share link.",
       error: error.message
     });
@@ -67,14 +71,16 @@ const getPublicProject = async (req, res) => {
       .populate("uploadedBy", "name")
       .sort({ createdAt: -1 });
 
-    res.status(200).json({
+    return res.status(200).json({
+      success: true,
       message: "Public project fetched successfully.",
       project,
       notes,
       files
     });
   } catch (error) {
-    res.status(500).json({
+    return res.status(500).json({
+      success: false,
       message: "Error fetching public project.",
       error: error.message
     });

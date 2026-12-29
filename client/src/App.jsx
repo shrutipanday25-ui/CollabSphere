@@ -6,22 +6,35 @@ import Dashboard from './components/Dashboard'
 import SharedProject from './components/SharedProject'
 import './App.css'
 
-function App() {
-  const [page, setPage] = useState(() => {
-    const path = window.location.pathname
-    return path.startsWith('/shared/') ? 'shared' : 'home'
-  })
+function getSavedUser() {
+  try {
+    const token = localStorage.getItem('token')
+    const savedUser = localStorage.getItem('user')
 
-  const shareId = window.location.pathname.startsWith('/shared/')
-    ? window.location.pathname.split('/')[2]
-    : null
-
-  const [user, setUser] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem('user')) || null
-    } catch {
+    if (!token || !savedUser) {
       return null
     }
+
+    return JSON.parse(savedUser)
+  } catch {
+    localStorage.removeItem('token')
+    localStorage.removeItem('user')
+    return null
+  }
+}
+
+function App() {
+  const path = window.location.pathname
+  const isSharedPage = path.startsWith('/shared/')
+  const shareId = isSharedPage ? path.split('/')[2] : null
+
+  const [user, setUser] = useState(getSavedUser)
+
+  const [page, setPage] = useState(() => {
+    if (isSharedPage) return 'shared'
+
+    const savedUser = getSavedUser()
+    return savedUser ? 'dashboard' : 'home'
   })
 
   const handleLoginSuccess = (userData) => {
@@ -32,12 +45,14 @@ function App() {
   const handleLogout = () => {
     localStorage.removeItem('token')
     localStorage.removeItem('user')
+
     setUser(null)
     setPage('home')
   }
 
   return (
     <div className="app">
+
       {page === 'shared' && shareId && (
         <SharedProject shareId={shareId} />
       )}
@@ -98,15 +113,31 @@ function App() {
         </main>
       )}
 
-      {page === 'register' && <Register />}
+      {page === 'register' && (
+        <Register onNavigate={setPage} />
+      )}
 
       {page === 'login' && (
-        <Login onLoginSuccess={handleLoginSuccess} />
+        <Login
+          onLoginSuccess={handleLoginSuccess}
+          onNavigate={setPage}
+        />
       )}
 
       {page === 'dashboard' && user && (
-        <Dashboard user={user} onLogout={handleLogout} />
+        <Dashboard
+          user={user}
+          onLogout={handleLogout}
+        />
       )}
+
+      {page === 'dashboard' && !user && (
+        <Login
+          onLoginSuccess={handleLoginSuccess}
+          onNavigate={setPage}
+        />
+      )}
+
     </div>
   )
 }

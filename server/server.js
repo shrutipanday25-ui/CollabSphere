@@ -17,6 +17,7 @@ const userRoutes = require("./routes/userRoutes");
 const projectRoutes = require("./routes/projectRoutes");
 const noteRoutes = require("./routes/noteRoutes");
 const geminiRoutes = require("./routes/geminiRoutes");
+const aiChatRoutes = require("./routes/aiChatRoutes");
 const fileRoutes = require("./routes/fileRoutes");
 const analyticsRoutes = require("./routes/analyticsRoutes");
 const shareRoutes = require("./routes/shareRoutes");
@@ -25,7 +26,11 @@ const activityRoutes = require("./routes/activityRoutes");
 const app = express();
 
 const corsOptions = {
-  origin: "https://collab-sphere-iota.vercel.app",
+  origin: [
+    "https://collab-sphere-iota.vercel.app",
+    "http://localhost:5173",
+    "http://localhost:5174",
+  ],
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"],
 };
@@ -40,6 +45,7 @@ app.use("/api/users", userRoutes);
 app.use("/api/projects", projectRoutes);
 app.use("/api/notes", noteRoutes);
 app.use("/api/gemini", geminiRoutes);
+app.use("/api/ai-chat", aiChatRoutes);
 app.use("/api/files", fileRoutes);
 app.use("/api/analytics", analyticsRoutes);
 app.use("/api/share", shareRoutes);

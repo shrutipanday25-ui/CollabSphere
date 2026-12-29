@@ -7,15 +7,11 @@ function cleanAIOutput(text) {
 
   let cleaned = text
 
-
   cleaned = cleaned.replace(/<\/?[^>]+>/g, '')
-
   cleaned = cleaned.replace(/```[\w-]*\s*/g, '')
   cleaned = cleaned.replace(/```/g, '')
-
   cleaned = cleaned.replace(/!\[[^\]]*\]\([^)]*\)/g, '')
   cleaned = cleaned.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-
   cleaned = cleaned.replace(/^#{1,6}\s*/gm, '')
   cleaned = cleaned.replace(/\*\*(.*?)\*\*/g, '$1')
   cleaned = cleaned.replace(/\*(.*?)\*/g, '$1')
@@ -27,6 +23,7 @@ function cleanAIOutput(text) {
     /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,
     ''
   )
+
   const headings = [
     'Description',
     'Features',
@@ -60,7 +57,6 @@ function cleanAIOutput(text) {
   })
 
   cleaned = cleaned.replace(/\s*•\s*/g, '\n• ')
-
   cleaned = cleaned.replace(/[ \t]+/g, ' ')
   cleaned = cleaned.replace(/\n[ \t]+/g, '\n')
   cleaned = cleaned.replace(/\n{3,}/g, '\n\n')
@@ -68,11 +64,11 @@ function cleanAIOutput(text) {
   return cleaned.trim()
 }
 
-function AIAssistant() {
+function AIAssistant({ project }) {
   const [activeTab, setActiveTab] = useState('explain')
   const [input, setInput] = useState('')
-  const [projectName, setProjectName] = useState('')
-  const [description, setDescription] = useState('')
+  const [projectName, setProjectName] = useState(project?.name || '')
+  const [description, setDescription] = useState(project?.description || '')
   const [technologies, setTechnologies] = useState('')
   const [result, setResult] = useState('')
   const [loading, setLoading] = useState(false)
@@ -129,11 +125,9 @@ function AIAssistant() {
 
       setResult(cleanAIOutput(generatedResult))
       setMessage(data.message || 'Success!')
-
     } catch (error) {
       console.error('AI Assistant Error:', error)
       setMessage(error.message || 'Unable to connect to AI Assistant.')
-
     } finally {
       setLoading(false)
     }
@@ -142,19 +136,23 @@ function AIAssistant() {
   const changeTab = (tab) => {
     setActiveTab(tab)
     setInput('')
-    setProjectName('')
-    setDescription('')
     setTechnologies('')
     setResult('')
     setMessage('')
+
+    if (tab === 'readme') {
+      setProjectName(project?.name || '')
+      setDescription(project?.description || '')
+    }
   }
 
   return (
     <div className="ai-assistant">
-
       <div className="ai-heading">
         <h2>AI Assistant</h2>
-        <p>Your smart helper for code and documentation.</p>
+        <p>
+          Your AI helper for {project?.name || 'this project'}.
+        </p>
       </div>
 
       <div className="ai-tabs">
@@ -184,7 +182,6 @@ function AIAssistant() {
       </div>
 
       <form className="ai-form" onSubmit={handleGenerate}>
-
         {activeTab === 'readme' ? (
           <>
             <input
@@ -225,7 +222,6 @@ function AIAssistant() {
         <button type="submit" disabled={loading}>
           {loading ? 'Generating...' : 'Generate with AI'}
         </button>
-
       </form>
 
       {message && (
@@ -246,7 +242,6 @@ function AIAssistant() {
           </pre>
         </div>
       )}
-
     </div>
   )
 }

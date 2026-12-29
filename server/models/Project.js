@@ -25,7 +25,8 @@ const projectSchema = new mongoose.Schema(
       {
         user: {
           type: mongoose.Schema.Types.ObjectId,
-          ref: "User"
+          ref: "User",
+          required: true
         },
         role: {
           type: String,
@@ -43,7 +44,8 @@ const projectSchema = new mongoose.Schema(
     shareId: {
       type: String,
       unique: true,
-      sparse: true
+      sparse: true,
+      trim: true
     }
   },
   {

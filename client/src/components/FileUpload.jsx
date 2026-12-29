@@ -1,39 +1,44 @@
-
 import { useEffect, useState } from 'react'
 import API_URL from '../api'
 
-function FileUpload() {
+function FileUpload({ projectId }) {
   const [projects, setProjects] = useState([])
-  const [selectedProject, setSelectedProject] = useState('')
+  const [selectedProject, setSelectedProject] = useState(projectId || '')
   const [selectedFile, setSelectedFile] = useState(null)
   const [files, setFiles] = useState([])
   const [loading, setLoading] = useState(false)
+  const [projectsLoading, setProjectsLoading] = useState(!projectId)
   const [message, setMessage] = useState('')
 
   const token = localStorage.getItem('token')
 
   useEffect(() => {
-    fetchProjects()
-  }, [])
+    if (projectId) {
+      setSelectedProject(projectId)
+      setProjectsLoading(false)
+    } else {
+      fetchProjects()
+    }
+  }, [projectId])
 
   useEffect(() => {
     if (selectedProject) {
-      fetchFiles()
+      fetchFiles(selectedProject)
     } else {
       setFiles([])
     }
   }, [selectedProject])
 
   const fetchProjects = async () => {
+    setProjectsLoading(true)
+    setMessage('')
+
     try {
-      const response = await fetch(
-        `${API_URL}/api/projects`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
+      const response = await fetch(`${API_URL}/api/projects`, {
+        headers: {
+          Authorization: `Bearer ${token}`
         }
-      )
+      })
 
       const data = await response.json()
 
@@ -43,28 +48,38 @@ function FileUpload() {
 
       const projectList = Array.isArray(data)
         ? data
-        : data.projects || []
+        : Array.isArray(data.projects)
+          ? data.projects
+          : Array.isArray(data.data)
+            ? data.data
+            : Array.isArray(data.data?.projects)
+              ? data.data.projects
+              : Array.isArray(data.myProjects)
+                ? data.myProjects
+                : []
 
       setProjects(projectList)
 
       if (projectList.length > 0) {
         setSelectedProject(projectList[0]._id)
+      } else {
+        setSelectedProject('')
+        setMessage('No projects found. Please create a project first.')
       }
     } catch (error) {
       setMessage(error.message)
+    } finally {
+      setProjectsLoading(false)
     }
   }
 
-  const fetchFiles = async () => {
+  const fetchFiles = async (id) => {
     try {
-      const response = await fetch(
-        `${API_URL}/api/files/${selectedProject}`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
+      const response = await fetch(`${API_URL}/api/files/${id}`, {
+        headers: {
+          Authorization: `Bearer ${token}`
         }
-      )
+      })
 
       const data = await response.json()
 
@@ -72,7 +87,13 @@ function FileUpload() {
         throw new Error(data.message || 'Unable to fetch files')
       }
 
-      setFiles(data.files || [])
+      setFiles(
+        Array.isArray(data)
+          ? data
+          : Array.isArray(data.files)
+            ? data.files
+            : []
+      )
     } catch (error) {
       setMessage(error.message)
     }
@@ -119,7 +140,7 @@ function FileUpload() {
       setSelectedFile(null)
       e.target.reset()
 
-      await fetchFiles()
+      await fetchFiles(selectedProject)
     } catch (error) {
       setMessage(error.message)
     } finally {
@@ -134,7 +155,6 @@ function FileUpload() {
 
   return (
     <section className="file-page">
-
       <div className="file-heading">
         <h2>Project File Upload</h2>
         <p>Upload and manage your project files.</p>
@@ -144,29 +164,35 @@ function FileUpload() {
         <p className="file-message">{message}</p>
       )}
 
-      <div className="file-project-selector">
-        <label htmlFor="file-project">Select Project</label>
+      {!projectId && (
+        <div className="file-project-selector">
+          <label htmlFor="file-project">Select Project</label>
 
-        <select
-          id="file-project"
-          value={selectedProject}
-          onChange={(e) => setSelectedProject(e.target.value)}
-        >
-          {projects.length === 0 && (
-            <option value="">No projects available</option>
-          )}
+          <select
+            id="file-project"
+            value={selectedProject}
+            onChange={(e) => setSelectedProject(e.target.value)}
+            disabled={projectsLoading || projects.length === 0}
+          >
+            {projectsLoading ? (
+              <option value="">Loading projects...</option>
+            ) : projects.length === 0 ? (
+              <option value="">No projects available</option>
+            ) : (
+              projects.map((project) => (
+                <option key={project._id} value={project._id}>
+                  {project.name}
+                </option>
+              ))
+            )}
+          </select>
+        </div>
+      )}
 
-          {projects.map((project) => (
-            <option key={project._id} value={project._id}>
-              {project.name}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      {selectedProject && (
+      {projectsLoading ? (
+        <p>Loading projects...</p>
+      ) : selectedProject ? (
         <div className="file-content">
-
           <form
             className="file-upload-form"
             onSubmit={handleUpload}
@@ -210,10 +236,8 @@ function FileUpload() {
               <div className="uploaded-files-list">
                 {files.map((file) => (
                   <div className="uploaded-file-card" key={file._id}>
-
                     <div className="uploaded-file-info">
                       <h4>{file.originalName}</h4>
-
                       <p>Type: {file.fileType}</p>
                       <p>Size: {formatSize(file.fileSize)}</p>
                       <p>
@@ -230,16 +254,13 @@ function FileUpload() {
                         View / Download
                       </a>
                     </div>
-
                   </div>
                 ))}
               </div>
             )}
           </div>
-
         </div>
-      )}
-
+      ) : null}
     </section>
   )
 }

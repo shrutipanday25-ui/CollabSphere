@@ -1,3 +1,4 @@
-const API_URL = "https://collabsphere-backend-d8ax.onrender.com";
+
+const API_URL = "http://localhost:5000";
 
 export default API_URL;

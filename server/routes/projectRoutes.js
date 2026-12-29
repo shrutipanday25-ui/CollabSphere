@@ -7,11 +7,15 @@ const authMiddleware = require("../middleware/authMiddleware");
 const {
   createProject,
   getMyProjects,
-  addProjectMember
+  addProjectMember,
+  deleteProject
 } = require("../controllers/projectController");
 
 router.post("/", authMiddleware, createProject);
 router.get("/", authMiddleware, getMyProjects);
 router.post("/:projectId/members", authMiddleware, addProjectMember);
+
+// Delete project
+router.delete("/:projectId", authMiddleware, deleteProject);
 
 module.exports = router;
