@@ -1,42 +1,57 @@
 
 const generateAIResponse = async (prompt) => {
+  let timeoutId;
+
   try {
     if (!process.env.GEMINI_API_KEY) {
-      throw new Error("Gemini API key is missing in .env file.");
+      throw new Error('Gemini API key is missing.');
     }
 
-    const { GoogleGenAI } = await import("@google/genai");
+    const { GoogleGenAI } = await import('@google/genai');
 
     const ai = new GoogleGenAI({
       apiKey: process.env.GEMINI_API_KEY
     });
 
-    const response = await ai.interactions.create({
-      model: "gemini-3.8-flash",
-      input: prompt
-    });
+    console.log('Gemini request started...');
 
-    if (!response.output_text) {
-      throw new Error("Gemini returned an empty response.");
+    const response = await Promise.race([
+      ai.interactions.create({
+        model: 'gemini-3.8-flash',
+        input: prompt
+      }),
+
+      new Promise((_, reject) => {
+        timeoutId = setTimeout(() => {
+          reject(new Error('Gemini API request timed out after 60 seconds.'));
+        }, 60000);
+      })
+    ]);
+
+    if (!response || !response.output_text) {
+      throw new Error('Gemini returned an empty response.');
     }
+
+    console.log('Gemini response received successfully.');
 
     return response.output_text;
 
   } catch (error) {
-    console.error("Gemini API Error:", error);
+    console.error('Gemini API Error:', error.message);
     throw error;
+
+  } finally {
+    clearTimeout(timeoutId);
   }
 };
 
-
-// Explain Code
 const explainCode = async (req, res) => {
   try {
     const { code } = req.body;
 
     if (!code || !code.trim()) {
       return res.status(400).json({
-        message: "Code is required."
+        message: 'Code is required.'
       });
     }
 
@@ -58,30 +73,28 @@ ${code}
 
     const result = await generateAIResponse(prompt);
 
-    res.status(200).json({
-      message: "Code explained successfully.",
+    return res.status(200).json({
+      message: 'Code explained successfully.',
       explanation: result
     });
 
   } catch (error) {
-    console.error("Explain Code Error:", error);
+    console.error('Explain Code Error:', error);
 
-    res.status(500).json({
-      message: "Error explaining code.",
+    return res.status(500).json({
+      message: 'Error explaining code.',
       error: error.message
     });
   }
 };
 
-
-// Generate Documentation
 const generateDocs = async (req, res) => {
   try {
     const { content } = req.body;
 
     if (!content || !content.trim()) {
       return res.status(400).json({
-        message: "Content is required."
+        message: 'Content is required.'
       });
     }
 
@@ -104,30 +117,32 @@ ${content}
 
     const result = await generateAIResponse(prompt);
 
-    res.status(200).json({
-      message: "Documentation generated successfully.",
+    return res.status(200).json({
+      message: 'Documentation generated successfully.',
       documentation: result
     });
 
   } catch (error) {
-    console.error("Generate Docs Error:", error);
+    console.error('Generate Docs Error:', error);
 
-    res.status(500).json({
-      message: "Error generating documentation.",
+    return res.status(500).json({
+      message: 'Error generating documentation.',
       error: error.message
     });
   }
 };
 
-
-// Generate README
 const generateReadme = async (req, res) => {
   try {
-    const { projectName, description, technologies } = req.body;
+    const {
+      projectName,
+      description,
+      technologies
+    } = req.body;
 
     if (!projectName || !description) {
       return res.status(400).json({
-        message: "Project name and description are required."
+        message: 'Project name and description are required.'
       });
     }
 
@@ -143,7 +158,7 @@ Project Name: ${projectName}
 
 Description: ${description}
 
-Technologies: ${technologies || "Not specified"}
+Technologies: ${technologies || 'Not specified'}
 
 
 ACTUAL PROJECT FEATURES:
@@ -223,21 +238,20 @@ Return only README content.
 
     const result = await generateAIResponse(prompt);
 
-    res.status(200).json({
-      message: "README generated successfully.",
+    return res.status(200).json({
+      message: 'README generated successfully.',
       readme: result
     });
 
   } catch (error) {
-    console.error("Generate README Error:", error);
+    console.error('Generate README Error:', error);
 
-    res.status(500).json({
-      message: "Error generating README.",
+    return res.status(500).json({
+      message: 'Error generating README.',
       error: error.message
     });
   }
 };
-
 
 module.exports = {
   explainCode,

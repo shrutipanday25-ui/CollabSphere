@@ -19,6 +19,7 @@ function cleanAIOutput(text) {
   cleaned = cleaned.replace(/`([^`]+)`/g, '$1')
 
   cleaned = cleaned.replace(/^\s*[-*_]{3,}\s*$/gm, '')
+
   cleaned = cleaned.replace(
     /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,
     ''
@@ -77,9 +78,11 @@ function AIAssistant({ project }) {
   const handleGenerate = async (e) => {
     e.preventDefault()
 
+    if (loading) return
+
     setLoading(true)
     setResult('')
-    setMessage('')
+    setMessage('Generating your response...')
 
     let endpoint = ''
     let body = {}
@@ -99,6 +102,12 @@ function AIAssistant({ project }) {
       }
     }
 
+    const controller = new AbortController()
+
+    const timeout = setTimeout(() => {
+      controller.abort()
+    }, 45000)
+
     try {
       const response = await fetch(
         `${API_URL}/api/gemini${endpoint}`,
@@ -108,7 +117,8 @@ function AIAssistant({ project }) {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${localStorage.getItem('token')}`
           },
-          body: JSON.stringify(body)
+          body: JSON.stringify(body),
+          signal: controller.signal
         }
       )
 
@@ -116,19 +126,35 @@ function AIAssistant({ project }) {
 
       if (!response.ok) {
         throw new Error(
-          data.error || data.message || 'Something went wrong.'
+          data.error || data.message || `Server error: ${response.status}`
         )
       }
 
       const generatedResult =
-        data.explanation || data.documentation || data.readme
+        data.explanation ||
+        data.documentation ||
+        data.readme
+
+      if (!generatedResult) {
+        throw new Error('AI returned an empty response.')
+      }
 
       setResult(cleanAIOutput(generatedResult))
-      setMessage(data.message || 'Success!')
+      setMessage('Generated successfully!')
+
     } catch (error) {
       console.error('AI Assistant Error:', error)
-      setMessage(error.message || 'Unable to connect to AI Assistant.')
+
+      if (error.name === 'AbortError') {
+        setMessage('Request timed out. Please try again.')
+      } else if (error instanceof TypeError) {
+        setMessage('Unable to connect to server. Please check your connection.')
+      } else {
+        setMessage(error.message || 'Something went wrong.')
+      }
+
     } finally {
+      clearTimeout(timeout)
       setLoading(false)
     }
   }
@@ -148,6 +174,7 @@ function AIAssistant({ project }) {
 
   return (
     <div className="ai-assistant">
+
       <div className="ai-heading">
         <h2>AI Assistant</h2>
         <p>
@@ -182,6 +209,7 @@ function AIAssistant({ project }) {
       </div>
 
       <form className="ai-form" onSubmit={handleGenerate}>
+
         {activeTab === 'readme' ? (
           <>
             <input
@@ -222,10 +250,13 @@ function AIAssistant({ project }) {
         <button type="submit" disabled={loading}>
           {loading ? 'Generating...' : 'Generate with AI'}
         </button>
+
       </form>
 
       {message && (
-        <p className="ai-message">{message}</p>
+        <p className="ai-message">
+          {message}
+        </p>
       )}
 
       {result && (
@@ -242,6 +273,7 @@ function AIAssistant({ project }) {
           </pre>
         </div>
       )}
+
     </div>
   )
 }
