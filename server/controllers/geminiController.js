@@ -1,49 +1,44 @@
 
-const generateAIResponse = async (prompt) => {
-  let timeoutId;
+const Groq = require('groq-sdk');
 
+const generateAIResponse = async (prompt) => {
   try {
-    if (!process.env.GEMINI_API_KEY) {
-      throw new Error('Gemini API key is missing.');
+    if (!process.env.GROQ_API_KEY) {
+      throw new Error('Groq API key is missing.');
     }
 
-    const { GoogleGenAI } = await import('@google/genai');
-
-    const ai = new GoogleGenAI({
-      apiKey: process.env.GEMINI_API_KEY
+    const groq = new Groq({
+      apiKey: process.env.GROQ_API_KEY
     });
 
-    console.log('Gemini request started...');
+    console.log('Groq request started...');
 
-    const response = await Promise.race([
-      ai.interactions.create({
-        model: 'gemini-3.8-flash',
-        input: prompt
-      }),
+    const response = await groq.chat.completions.create({
+      model: 'llama-3.3-70b-versatile',
+      messages: [
+        {
+          role: 'user',
+          content: prompt
+        }
+      ]
+    });
 
-      new Promise((_, reject) => {
-        timeoutId = setTimeout(() => {
-          reject(new Error('Gemini API request timed out after 60 seconds.'));
-        }, 60000);
-      })
-    ]);
+    const result = response.choices[0]?.message?.content;
 
-    if (!response || !response.output_text) {
-      throw new Error('Gemini returned an empty response.');
+    if (!result) {
+      throw new Error('Groq returned an empty response.');
     }
 
-    console.log('Gemini response received successfully.');
+    console.log('Groq response received successfully.');
 
-    return response.output_text;
+    return result;
 
   } catch (error) {
-    console.error('Gemini API Error:', error.message);
+    console.error('Groq API Error:', error.message);
     throw error;
-
-  } finally {
-    clearTimeout(timeoutId);
   }
 };
+
 
 const explainCode = async (req, res) => {
   try {
@@ -88,6 +83,7 @@ ${code}
   }
 };
 
+
 const generateDocs = async (req, res) => {
   try {
     const { content } = req.body;
@@ -131,6 +127,7 @@ ${content}
     });
   }
 };
+
 
 const generateReadme = async (req, res) => {
   try {
@@ -252,6 +249,7 @@ Return only README content.
     });
   }
 };
+
 
 module.exports = {
   explainCode,
